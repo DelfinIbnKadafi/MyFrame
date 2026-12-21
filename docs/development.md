@@ -3,7 +3,7 @@
 ## MVP — Minimal overlay
 - [x] Win32 overlay window
 - [x] Always-on-top behavior
-- [x] Global `Alt + R` toggle
+- [x] Global `Alt + Shift + S` toggle
 - [x] CPU utilization via Windows system times
 - [x] Physical RAM usage
 - [x] Explicit unavailable state for unimplemented metrics
