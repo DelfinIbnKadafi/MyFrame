@@ -37,8 +37,8 @@ static LRESULT CALLBACK window_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_CREATE:
         metrics_initialize(); metrics_update(&metrics);
         SetTimer(w,UPDATE_TIMER_ID,1000,NULL);
-        if(!RegisterHotKey(w,HOTKEY_ID,MOD_ALT|MOD_NOREPEAT,'R'))
-            OutputDebugStringW(L"MyFrame: failed to register Alt+R hotkey.\n");
+        if(!RegisterHotKey(w,HOTKEY_ID,MOD_ALT|MOD_SHIFT|MOD_NOREPEAT,'S'))
+            OutputDebugStringW(L"MyFrame: failed to register Alt+Shift+S hotkey.\n");
         return 0;
     case WM_TIMER:
         if(wp==UPDATE_TIMER_ID) { metrics_update(&metrics); InvalidateRect(w,NULL,TRUE); }
