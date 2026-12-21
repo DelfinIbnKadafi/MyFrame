@@ -4,7 +4,7 @@ A lightweight native Windows performance-monitoring overlay inspired by MSI Afte
 
 ## Project status
 
-Initial project scaffold. Hardware collection and overlay rendering are not yet implemented.
+Core overlay implemented; not yet verified on real hardware.
 
 - **Target:** Windows 10 and Windows 11
 - **Language:** C11
@@ -37,7 +37,13 @@ cmake -S . -B build -A x64
 cmake --build build --config Release
 ```
 
-The current executable is only a scaffold entry point. Monitoring features will be added incrementally.
+## Usage
+
+- `Alt + R` shows or hides the overlay, `Ctrl + Alt + Q` quits, drag to move.
+- Settings are in `myframe.ini` next to the executable (written on exit; edit while closed): `x`, `y`, `opacity` (20-100), `click_through`, `show_fps`, `show_cpu`, `show_gpu`, `show_ram`, `interval_ms`.
+- FPS needs administrator rights (ETW) and covers DXGI and D3D9 apps only, not Vulkan or OpenGL.
+- GPU temperature and clock are NVIDIA only. CPU temperature is not implemented.
+- Use borderless or windowed mode; exclusive fullscreen can hide the overlay.
 
 ## Layout
 

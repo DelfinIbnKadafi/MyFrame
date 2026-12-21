@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(MyFrame
     VERSION 0.1.0
     DESCRIPTION "Lightweight Windows performance monitoring overlay"
-    LANGUAGES C
+    LANGUAGES C CXX
 )
 
 set(CMAKE_C_STANDARD 11)
@@ -14,7 +14,7 @@ if(NOT WIN32)
     message(FATAL_ERROR "MyFrame currently targets Windows 10 and Windows 11 only.")
 endif()
 
-add_executable(MyFrame WIN32 src/main.c)
+add_executable(MyFrame WIN32 src/main.c src/metrics.c src/fps.c src/render.cpp)
 
 target_include_directories(MyFrame PRIVATE "${PROJECT_SOURCE_DIR}/include")
 
@@ -26,8 +26,10 @@ if(MSVC)
     target_compile_options(MyFrame PRIVATE /W4 /permissive-)
 else()
     target_compile_options(MyFrame PRIVATE -Wall -Wextra -Wpedantic)
+    # MinGW: wWinMain entry point, and no MSYS2 DLLs needed at runtime
+    target_link_options(MyFrame PRIVATE -municode -static)
 endif()
 
-target_link_libraries(MyFrame PRIVATE d2d1 dwrite dxgi user32 gdi32)
+target_link_libraries(MyFrame PRIVATE d2d1 dwrite pdh advapi32 user32 gdi32)
 
 install(TARGETS MyFrame RUNTIME DESTINATION .)
