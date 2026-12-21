@@ -29,7 +29,7 @@ A denser overlay with additional clocks, temperatures, and optional graphs. A se
 
 ## Interaction
 
-- `Alt + R`: toggle visibility
+- `Alt + Shift + S`: toggle visibility
 - Configurable position and opacity
 - Optional click-through behavior
 - Configurable metric visibility
