@@ -1,0 +1,8 @@
+#ifndef MYFRAME_H
+#define MYFRAME_H
+
+#define MYFRAME_VERSION_MAJOR 0
+#define MYFRAME_VERSION_MINOR 1
+#define MYFRAME_VERSION_PATCH 0
+
+#endif /* MYFRAME_H */
