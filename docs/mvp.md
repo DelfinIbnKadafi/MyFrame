@@ -4,7 +4,7 @@
 
 - Native Win32 overlay window
 - Always-on-top tool window
-- Global `Alt + R` visibility toggle
+- Global `Alt + Shift + S` visibility toggle
 - Compact dark monitoring layout
 - System CPU utilization via `GetSystemTimes`
 - Physical RAM usage via `GlobalMemoryStatusEx`
