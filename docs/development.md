@@ -1,35 +1,17 @@
 # Development Roadmap
 
-## Phase 1 — Application foundation
-- [ ] Win32 application lifecycle
-- [ ] Overlay window creation
-- [ ] Always-on-top and visibility control
-- [ ] Global `Alt + R` hotkey
+## MVP — Minimal overlay
+- [x] Win32 overlay window
+- [x] Always-on-top behavior
+- [x] Global `Alt + R` toggle
+- [x] CPU utilization via Windows system times
+- [x] Physical RAM usage
+- [x] Explicit unavailable state for unimplemented metrics
 
-## Phase 2 — Rendering
-- [ ] Direct2D device and render target
-- [ ] DirectWrite text layout
-- [ ] UI primitives and compact layout
-- [ ] Resize and device-loss handling
-
-## Phase 3 — Basic metrics
-- [ ] RAM usage
-- [ ] CPU utilization
-- [ ] Metrics snapshot and synchronization
-
-## Phase 4 — GPU and sensors
-- [ ] GPU adapter enumeration
-- [ ] NVIDIA backend
-- [ ] AMD backend
-- [ ] Intel backend
-- [ ] Temperature and clock capability reporting
-
-## Phase 5 — Frame metrics
-- [ ] PresentMon integration
-- [ ] FPS
-- [ ] Frametime history
-
-## Phase 6 — Packaging
-- [ ] Installer script
-- [ ] Version metadata and application icon
-- [ ] Install/uninstall verification
+## Next
+- [ ] PresentMon integration for FPS and frametime
+- [ ] GPU utilization backend
+- [ ] CPU/GPU temperature backend
+- [ ] Replace bootstrap GDI renderer with Direct2D
+- [ ] Configurable opacity, position, and metric visibility
+- [ ] Automated build and tests
