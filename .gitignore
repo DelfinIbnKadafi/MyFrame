@@ -1,0 +1,35 @@
+# Build output
+/build/
+/out/
+/cmake-build-*/
+/bin/
+/obj/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.VC.db
+*.VC.VC.opendb
+
+# Compiled artifacts
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.pch
+
+# Installer output
+/installer/output/
+
+# Logs and local configuration
+*.log
+/config.local.json
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp
