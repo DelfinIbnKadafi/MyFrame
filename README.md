@@ -2,6 +2,8 @@
 
 A lightweight native Windows performance-monitoring overlay inspired by MSI Afterburner and RivaTuner Statistics Server.
 
+![Image](image.png)
+
 ## Project status
 
 Core overlay implemented; not yet verified on real hardware.
