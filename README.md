@@ -50,16 +50,25 @@ pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w
 
 From the repository directory, configure and build with Ninja:
 
+If `build` was configured with Visual Studio or another generator, clear it
+before switching to Ninja:
+
+```bash
+rm -rf build
+```
+
+Then configure and build:
+
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
 Both build methods output `build/MyFrame.exe`. The `build` directory is tied to
-its compiler and generator, so use either Visual Studio or MSYS2 there at a
-time; recreate the directory before switching between them. The
-`scripts/build.bat` helper is for Visual Studio; run the commands above in the
-UCRT64 terminal for MSYS2.
+its compiler and generator, so clear it as shown above only when switching from
+Visual Studio to MSYS2. This deletes the previous generated build files and
+executable. The `scripts/build.bat` helper is for Visual Studio; run the
+commands above in the UCRT64 terminal for MSYS2.
 
 ## Usage
 
