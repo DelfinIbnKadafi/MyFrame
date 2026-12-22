@@ -15,7 +15,7 @@ DefaultGroupName=MyFrame
 OutputDir=output
 OutputBaseFilename=MyFrame-Setup-{#MyAppVersion}
 ArchitecturesInstallIn64BitMode=x64
-PrivilegesRequired=lowest
+PrivilegesRequired=admin
 UninstallDisplayIcon={app}\MyFrame.exe
 WizardStyle=modern
 
@@ -31,7 +31,52 @@ Name: "{group}\MyFrame"; Filename: "{app}\MyFrame.exe"
 Name: "{autodesktop}\MyFrame"; Filename: "{app}\MyFrame.exe"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "MyFrame"; ValueData: """{app}\MyFrame.exe"""; Flags: uninsdeletevalue; Tasks: startup
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "MyFrame"; Flags: deletevalue
+
+[UninstallRun]
+Filename: "{sys}\schtasks.exe"; Parameters: '/Delete /TN "MyFrame Startup" /F'; Flags: runhidden waituntilterminated ignoreerrors
 
 [Run]
 Filename: "{app}\MyFrame.exe"; Description: "Launch MyFrame"; Flags: postinstall nowait skipifsilent
+
+[Code]
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Parameters: String;
+  ResultCode: Integer;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    if IsTaskSelected('startup') then
+    begin
+      Parameters := '/Create /SC ONLOGON /TN "MyFrame Startup" /TR "\"' +
+        ExpandConstant('{app}\MyFrame.exe') + '\"" /RL HIGHEST /IT /F';
+      if not Exec(ExpandConstant('{sys}\schtasks.exe'), Parameters, '', SW_HIDE,
+        ewWaitUntilTerminated, ResultCode) then
+        RaiseException('Unable to start schtasks.exe to register MyFrame startup (error ' +
+          IntToStr(ResultCode) + ').');
+      if ResultCode <> 0 then
+        RaiseException('Unable to register MyFrame startup (schtasks.exe exit code ' +
+          IntToStr(ResultCode) + ').');
+    end
+    else
+    begin
+      if not Exec(ExpandConstant('{sys}\schtasks.exe'),
+        '/Query /TN "MyFrame Startup"', '', SW_HIDE,
+        ewWaitUntilTerminated, ResultCode) then
+        RaiseException('Unable to start schtasks.exe to check MyFrame startup (error ' +
+          IntToStr(ResultCode) + ').');
+      if ResultCode = 0 then
+      begin
+        if not Exec(ExpandConstant('{sys}\schtasks.exe'),
+          '/Delete /TN "MyFrame Startup" /F', '', SW_HIDE,
+          ewWaitUntilTerminated, ResultCode) then
+          RaiseException('Unable to start schtasks.exe to remove MyFrame startup (error ' +
+            IntToStr(ResultCode) + ').');
+        if ResultCode <> 0 then
+          RaiseException('Unable to remove MyFrame startup (schtasks.exe exit code ' +
+            IntToStr(ResultCode) + ').');
+      end;
+    end;
+  end;
+end;
