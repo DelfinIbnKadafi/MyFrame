@@ -1,0 +1,7 @@
+C:/Projects/C/MyFrame/build-msys2/CMakeFiles/MyFrame.dir
+C:/Projects/C/MyFrame/build-msys2/CMakeFiles/edit_cache.dir
+C:/Projects/C/MyFrame/build-msys2/CMakeFiles/rebuild_cache.dir
+C:/Projects/C/MyFrame/build-msys2/CMakeFiles/list_install_components.dir
+C:/Projects/C/MyFrame/build-msys2/CMakeFiles/install.dir
+C:/Projects/C/MyFrame/build-msys2/CMakeFiles/install/local.dir
+C:/Projects/C/MyFrame/build-msys2/CMakeFiles/install/strip.dir

@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Projects/C/MyFrame/build-msys2/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

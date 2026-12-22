@@ -1,0 +1,6 @@
+# ninja log v7
+44	1578	8196137243256088	CMakeFiles/MyFrame.dir/src/fps.c.obj	18cc2370bc595cf6
+27	1634	8196137243086036	CMakeFiles/MyFrame.dir/src/main.c.obj	6bbd1c28730de9a1
+35	1699	8196137243166034	CMakeFiles/MyFrame.dir/src/metrics.c.obj	88916c676f811066
+54	3026	8196137243356057	CMakeFiles/MyFrame.dir/src/render.cpp.obj	199559245d501c33
+3027	3477	8196137273078932	MyFrame.exe	95c75454dfaadbd3
