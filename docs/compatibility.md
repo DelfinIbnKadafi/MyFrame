@@ -9,13 +9,16 @@ The project uses Win32, Direct2D, and DirectWrite. Minimum Windows build and SDK
 
 ## GPU vendors
 
-Intended architecture:
+GPU detection uses DXGI and identifies adapters by vendor and device description. Temperature and load readings use LibreHardwareMonitor:
 
 - NVIDIA
 - AMD
 - Intel
 
-Multi-vendor support does not guarantee every sensor is available on every adapter. Availability depends on hardware, driver versions, and vendor APIs.
+The integrated/discrete label is inferred from adapter description and dedicated video memory. It is not guaranteed to be correct for every hybrid or unusual adapter. Sensor availability also depends on the model, driver, and required hardware access; unsupported readings remain `N/A`.
+
+CPU temperature is obtained from the CPU sensors exposed by LibreHardwareMonitor. Windows does not provide one universal CPU temperature API.
+Some sensor access depends on elevated permissions; the installer-created startup task runs with highest privileges.
 
 ## Graceful degradation
 

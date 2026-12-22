@@ -21,6 +21,9 @@ WizardStyle=modern
 
 [Files]
 Source: "..\build\MyFrame.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build\sensor-helper\*"; DestDir: "{app}\sensor-helper"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\external\LibreHardwareMonitor-MPL-2.0.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\external\LibreHardwareMonitor-THIRD-PARTY-NOTICES.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"

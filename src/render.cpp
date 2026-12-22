@@ -18,8 +18,9 @@ static int head;
 
 template <class T> static void release(T *&p) { if (p) { p->Release(); p = nullptr; } }
 
-int render_height(const Config *c) {
-    int rows = c->show_fps * 2 + c->show_cpu + c->show_gpu * 3 + c->show_ram;
+int render_height(const Config *c, const Snapshot *s) {
+    int rows = c->show_fps * 2 + c->show_cpu * 2 + c->show_ram;
+    if (c->show_gpu && s) rows += (int)s->gpu_count * 2;
     return (int)(16 + rows * ROW + (c->show_fps ? GRAPH : 0));
 }
 
@@ -58,6 +59,19 @@ static const wchar_t *text(wchar_t (&out)[32], Metric m, const wchar_t *format) 
     return out;
 }
 
+static void gpu_row_labels(const GpuSnapshot *gpu, unsigned ordinal,
+                           wchar_t *usage, wchar_t *temperature, size_t capacity) {
+    const wchar_t *kind = gpu->kind == GPU_KIND_INTEGRATED ? L"IGPU" :
+        gpu->kind == GPU_KIND_DISCRETE ? L"DGPU" : L"GPU";
+    if (ordinal == 1) {
+        swprintf(usage, capacity, L"%ls %%", kind);
+        swprintf(temperature, capacity, L"%ls temp", kind);
+    } else {
+        swprintf(usage, capacity, L"%ls %u %%", kind, ordinal);
+        swprintf(temperature, capacity, L"%ls %u temp", kind, ordinal);
+    }
+}
+
 void render_draw(HWND window, const Snapshot *s, const Config *c) {
     if (!target) {
         RECT r;
@@ -91,11 +105,24 @@ void render_draw(HWND window, const Snapshot *s, const Config *c) {
         }
         y += GRAPH;
     }
-    if (c->show_cpu) row(y, L"CPU", text(a, s->cpu, L"%.0f %%"), s->cpu.valid ? (float)s->cpu.value : -1);
+    if (c->show_cpu) {
+        row(y, L"CPU %", text(a, s->cpu, L"%.0f %%"), s->cpu.valid ? (float)s->cpu.value : -1);
+        row(y, L"CPU temp", text(a, s->cpu_temp, L"%.0f \x00B0" L"C"));
+    }
     if (c->show_gpu) {
-        row(y, L"GPU", text(a, s->gpu, L"%.0f %%"), s->gpu.valid ? (float)s->gpu.value : -1);
-        row(y, L"GPU temp", text(a, s->gpu_temp, L"%.0f \x00B0" L"C"));
-        row(y, L"GPU clock", text(a, s->gpu_clock, L"%.0f MHz"));
+        const GpuKind order[] = { GPU_KIND_INTEGRATED, GPU_KIND_DISCRETE, GPU_KIND_UNKNOWN };
+        for (GpuKind kind : order) {
+            unsigned ordinal = 0;
+            for (unsigned i = 0; i < s->gpu_count; i++) {
+                if (s->gpus[i].kind != kind) continue;
+                ordinal++;
+                wchar_t usage_label[32], temperature_label[32];
+                gpu_row_labels(&s->gpus[i], ordinal, usage_label, temperature_label, 32);
+                row(y, usage_label, text(a, s->gpus[i].usage, L"%.0f %%"),
+                    s->gpus[i].usage.valid ? (float)s->gpus[i].usage.value : -1);
+                row(y, temperature_label, text(a, s->gpus[i].temperature, L"%.0f \x00B0" L"C"));
+            }
+        }
     }
     if (c->show_ram) {
         wchar_t ram[64] = L"N/A";

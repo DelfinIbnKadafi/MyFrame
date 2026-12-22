@@ -14,7 +14,14 @@ if(NOT WIN32)
     message(FATAL_ERROR "MyFrame currently targets Windows 10 and Windows 11 only.")
 endif()
 
-add_executable(MyFrame WIN32 src/main.c src/metrics.c src/fps.c src/render.cpp)
+add_executable(MyFrame WIN32
+    src/main.c
+    src/metrics.c
+    src/sensor_bridge.c
+    src/fps.c
+    src/adapters.cpp
+    src/render.cpp
+)
 
 set_target_properties(MyFrame PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}"
@@ -38,6 +45,30 @@ else()
     target_link_options(MyFrame PRIVATE -municode -static)
 endif()
 
-target_link_libraries(MyFrame PRIVATE d2d1 dwrite pdh advapi32 user32 gdi32)
+target_link_libraries(MyFrame PRIVATE d2d1 dwrite dxgi advapi32 user32 gdi32)
 
 install(TARGETS MyFrame RUNTIME DESTINATION .)
+
+find_program(DOTNET_EXECUTABLE dotnet REQUIRED)
+set(SENSOR_HELPER_PROJECT "${PROJECT_SOURCE_DIR}/sensor-helper/MyFrame.SensorHelper.csproj")
+set(SENSOR_HELPER_OUTPUT "${PROJECT_BINARY_DIR}/sensor-helper")
+set(SENSOR_HELPER_EXE "${SENSOR_HELPER_OUTPUT}/MyFrame.SensorHelper.exe")
+
+add_custom_command(
+    OUTPUT "${SENSOR_HELPER_EXE}"
+    COMMAND "${DOTNET_EXECUTABLE}" publish "${SENSOR_HELPER_PROJECT}"
+        --configuration "$<CONFIG>"
+        --runtime win-x64
+        --self-contained true
+        --output "${SENSOR_HELPER_OUTPUT}"
+        -p:PublishSingleFile=true
+        -p:IncludeNativeLibrariesForSelfExtract=true
+        -p:DebugType=None
+        -p:DebugSymbols=false
+    DEPENDS
+        "${SENSOR_HELPER_PROJECT}"
+        "${PROJECT_SOURCE_DIR}/sensor-helper/Program.cs"
+    VERBATIM
+)
+add_custom_target(MyFrameSensorHelper DEPENDS "${SENSOR_HELPER_EXE}")
+add_dependencies(MyFrame MyFrameSensorHelper)

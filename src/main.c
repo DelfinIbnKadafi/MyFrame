@@ -49,10 +49,16 @@ static void save_config(void) {
 }
 
 static void fit_window(HWND window) {
+    Snapshot snapshot;
+    metrics_get(&snapshot);
     int dpi = (int)GetDpiForWindow(window);
-    SetWindowPos(window, HWND_TOPMOST, 0, 0,
-        MulDiv(OVERLAY_WIDTH, dpi, 96), MulDiv(render_height(&config), dpi, 96),
-        SWP_NOMOVE | SWP_NOACTIVATE);
+    int width = MulDiv(OVERLAY_WIDTH, dpi, 96);
+    int height = MulDiv(render_height(&config, &snapshot), dpi, 96);
+    RECT current;
+    if (GetWindowRect(window, &current) &&
+        current.right - current.left == width && current.bottom - current.top == height)
+        return;
+    SetWindowPos(window, HWND_TOPMOST, 0, 0, width, height, SWP_NOMOVE | SWP_NOACTIVATE);
 }
 
 static LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wp, LPARAM lp) {
@@ -60,6 +66,7 @@ static LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wp, LPARAM
     case WM_TIMER:
         if (IsWindowVisible(window)) {
             SetWindowPos(window, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            fit_window(window);
             InvalidateRect(window, NULL, FALSE);
         }
         return 0;
@@ -123,7 +130,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command_line, 
     DWORD style = WS_EX_TOPMOST | WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
     if (config.click_through) style |= WS_EX_TRANSPARENT;
     HWND window = CreateWindowExW(style, wc.lpszClassName, L"MyFrame", WS_POPUP,
-        config.x, config.y, OVERLAY_WIDTH, render_height(&config), NULL, NULL, instance, NULL);
+        config.x, config.y, OVERLAY_WIDTH, render_height(&config, NULL), NULL, NULL, instance, NULL);
 
     if (!window || !render_init() || !metrics_start(config.interval_ms)) {
         MessageBoxW(NULL, L"MyFrame failed to start.", L"MyFrame", MB_ICONERROR);

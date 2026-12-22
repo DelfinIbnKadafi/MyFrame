@@ -6,6 +6,11 @@ if not exist "build\MyFrame.exe" (
     exit /b 1
 )
 
+if not exist "build\sensor-helper\MyFrame.SensorHelper.exe" (
+    echo Sensor helper not found. Run scripts\build.bat first.
+    exit /b 1
+)
+
 where ISCC.exe >nul 2>nul
 if errorlevel 1 (
     echo Inno Setup compiler ISCC.exe was not found in PATH.

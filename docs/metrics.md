@@ -2,14 +2,14 @@
 
 | Metric | Source strategy | Notes |
 |---|---|---|
-| FPS | PresentMon integration | Requires present-event collection; refresh rate is not FPS. |
-| Frametime | PresentMon integration | Report in milliseconds. |
-| CPU usage | Windows PDH/performance counters | Define system-wide vs process-specific. |
-| CPU temperature | Supported sensor backend | Not universally exposed by Windows. |
-| GPU usage | Windows GPU counters, vendor fallback | Select the correct adapter and engine. |
-| GPU temperature | Vendor backend | Availability varies by hardware and driver. |
+| FPS | Present-event collection | Refresh rate is not FPS. |
+| Frametime | Present-event collection | Report in milliseconds. |
+| CPU usage | Windows system times | System-wide utilization. |
+| CPU temperature | LibreHardwareMonitor sensor helper | Prefer package/die sensor; unavailable sensors remain `N/A`. |
+| GPU inventory | DXGI adapter enumeration | Keep adapter identity and integrated/discrete classification per device. |
+| GPU usage | LibreHardwareMonitor sensor helper | One reading per adapter; never merge iGPU and dGPU values. |
+| GPU temperature | LibreHardwareMonitor sensor helper | Sensor and driver support varies by hardware. |
 | RAM usage | Windows memory APIs | Distinguish system memory from process working set. |
-| Clock readings | Vendor/platform backend | Display only when supported. |
 
 ## Data quality
 

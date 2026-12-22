@@ -1,13 +1,7 @@
 #include "app.h"
-#include <pdh.h>
-#include <pdhmsg.h>
 #include <stdlib.h>
 #include <wchar.h>
-
-/* Minimal NVML surface, loaded at runtime so no NVIDIA SDK is needed. */
-typedef int (*NvInit)(void);
-typedef int (*NvHandle)(unsigned, void **);
-typedef int (*NvRead)(void *, int, unsigned *);
+#include <wctype.h>
 
 static SRWLOCK lock = SRWLOCK_INIT;
 static Snapshot shared;
@@ -18,68 +12,90 @@ static ULONGLONG ticks(FILETIME f) {
     return ((ULONGLONG)f.dwHighDateTime << 32) | f.dwLowDateTime;
 }
 
-/* 3D-engine load per adapter (summed over processes); report the busiest adapter. */
-static Metric read_gpu(PDH_HCOUNTER counter) {
-    Metric m = { false, 0 };
-    DWORD size = 0, count = 0;
-    if (PdhGetFormattedCounterArrayW(counter, PDH_FMT_DOUBLE, &size, &count, NULL) != (PDH_STATUS)PDH_MORE_DATA) return m;
-    PDH_FMT_COUNTERVALUE_ITEM_W *items = malloc(size);
-    if (!items) return m;
-    if (PdhGetFormattedCounterArrayW(counter, PDH_FMT_DOUBLE, &size, &count, items) == ERROR_SUCCESS) {
-        wchar_t ids[8][40];
-        double sums[8] = {0};
-        int used = 0;
-        for (DWORD i = 0; i < count; i++) {
-            const wchar_t *luid = wcsstr(items[i].szName, L"luid_");
-            if (!luid || items[i].FmtValue.CStatus > PDH_CSTATUS_NEW_DATA) continue;
-            const wchar_t *end = wcsstr(luid, L"_phys");
-            size_t len = end ? (size_t)(end - luid) : 0;
-            if (!len || len >= 40) continue;
-            int a = 0;
-            while (a < used && (wcslen(ids[a]) != len || wcsncmp(ids[a], luid, len))) a++;
-            if (a == used) {
-                if (used == 8) continue;
-                wcsncpy(ids[a], luid, len);
-                ids[a][len] = 0;
-                used++;
-            }
-            sums[a] += items[i].FmtValue.doubleValue;
-            m.valid = true;
-            if (sums[a] > m.value) m.value = sums[a];
-        }
-        if (m.value > 100) m.value = 100;
+static bool contains_name(const wchar_t *text, const wchar_t *part) {
+    if (!text || !part) return false;
+    for (const wchar_t *start = text; *start; start++) {
+        size_t i = 0;
+        while (part[i] && start[i] &&
+               towlower(start[i]) == towlower(part[i])) i++;
+        if (!part[i]) return true;
     }
-    free(items);
-    return m;
+    return false;
+}
+
+static bool sensor_name_matches(const wchar_t *adapter, const wchar_t *sensor) {
+    return _wcsicmp(adapter, sensor) == 0 ||
+        contains_name(adapter, sensor) || contains_name(sensor, adapter);
+}
+
+static void apply_sensor_snapshot(Snapshot *snapshot, const SensorSnapshot *sensors) {
+    bool assigned[MAX_GPU_ADAPTERS] = {0};
+    snapshot->cpu_temp = sensors->cpu_temp;
+
+    for (unsigned sensor_index = 0; sensor_index < sensors->gpu_count; sensor_index++) {
+        const SensorGpu *sensor = &sensors->gpus[sensor_index];
+        int match = -1;
+
+        for (unsigned i = 0; i < snapshot->gpu_count; i++) {
+            if (!assigned[i] && snapshot->gpus[i].vendor_id == sensor->vendor_id &&
+                _wcsicmp(snapshot->gpus[i].name, sensor->name) == 0) {
+                match = (int)i;
+                break;
+            }
+        }
+        if (match < 0) {
+            for (unsigned i = 0; i < snapshot->gpu_count; i++) {
+                if (!assigned[i] && snapshot->gpus[i].vendor_id == sensor->vendor_id &&
+                    sensor_name_matches(snapshot->gpus[i].name, sensor->name)) {
+                    match = (int)i;
+                    break;
+                }
+            }
+        }
+        if (match < 0) {
+            for (unsigned i = 0; i < snapshot->gpu_count; i++) {
+                if (!assigned[i] && snapshot->gpus[i].vendor_id == sensor->vendor_id) {
+                    match = (int)i;
+                    break;
+                }
+            }
+        }
+        if (match < 0 && snapshot->gpu_count < MAX_GPU_ADAPTERS) {
+            match = (int)snapshot->gpu_count++;
+            GpuSnapshot *gpu = &snapshot->gpus[match];
+            gpu->vendor_id = sensor->vendor_id;
+            gpu->kind = GPU_KIND_UNKNOWN;
+            wcsncpy_s(gpu->name, GPU_NAME_CAPACITY, sensor->name, _TRUNCATE);
+        }
+        if (match >= 0) {
+            snapshot->gpus[match].usage = sensor->usage;
+            snapshot->gpus[match].temperature = sensor->temperature;
+            assigned[match] = true;
+        }
+    }
 }
 
 static DWORD WINAPI poll(void *unused) {
     (void)unused;
-    PDH_HQUERY query = NULL;
-    PDH_HCOUNTER gpu = NULL;
-    if (PdhOpenQueryW(NULL, 0, &query) == ERROR_SUCCESS) {
-        PdhAddEnglishCounterW(query, L"\\GPU Engine(*engtype_3D)\\Utilization Percentage", 0, &gpu);
-        PdhCollectQueryData(query);
-    }
-
-    HMODULE nvml = LoadLibraryExW(L"nvml.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
-    NvInit init = NULL, shutdown = NULL;
-    NvRead temperature = NULL, clock = NULL;
-    void *device = NULL;
-    if (nvml) {
-        init = (NvInit)(void *)GetProcAddress(nvml, "nvmlInit_v2");
-        shutdown = (NvInit)(void *)GetProcAddress(nvml, "nvmlShutdown");
-        NvHandle handle = (NvHandle)(void *)GetProcAddress(nvml, "nvmlDeviceGetHandleByIndex_v2");
-        temperature = (NvRead)(void *)GetProcAddress(nvml, "nvmlDeviceGetTemperature");
-        clock = (NvRead)(void *)GetProcAddress(nvml, "nvmlDeviceGetClockInfo");
-        if (!init || !handle || init() != 0 || handle(0, &device) != 0) device = NULL;
-    }
-
+    sensor_bridge_start();
     fps_start();
+
     FILETIME idle, kernel, user;
-    ULONGLONG last_idle = 0, last_total = 0;
+    ULONGLONG last_idle = 0, last_total = 0, next_adapter_refresh = 0;
+    GpuSnapshot adapters[MAX_GPU_ADAPTERS] = {0};
+    unsigned adapter_count = 0;
+
     do {
+        ULONGLONG now = GetTickCount64();
+        if (now >= next_adapter_refresh) {
+            adapter_count = adapters_enumerate(adapters, MAX_GPU_ADAPTERS);
+            next_adapter_refresh = now + 5000;
+        }
+
         Snapshot s = {0};
+        s.gpu_count = adapter_count;
+        CopyMemory(s.gpus, adapters, adapter_count * sizeof(adapters[0]));
+
         if (GetSystemTimes(&idle, &kernel, &user)) {
             ULONGLONG now_idle = ticks(idle), now_total = ticks(kernel) + ticks(user);
             if (last_total && now_total > last_total) {
@@ -89,16 +105,17 @@ static DWORD WINAPI poll(void *unused) {
             last_idle = now_idle;
             last_total = now_total;
         }
+
         MEMORYSTATUSEX mem = { .dwLength = sizeof mem };
         if (GlobalMemoryStatusEx(&mem)) {
             const double gib = 1024.0 * 1024.0 * 1024.0;
             s.ram_total = (Metric){ true, (double)mem.ullTotalPhys / gib };
             s.ram_used = (Metric){ true, (double)(mem.ullTotalPhys - mem.ullAvailPhys) / gib };
         }
-        if (gpu && PdhCollectQueryData(query) == ERROR_SUCCESS) s.gpu = read_gpu(gpu);
-        unsigned v = 0;
-        if (device && temperature && temperature(device, 0, &v) == 0) s.gpu_temp = (Metric){ true, v };
-        if (device && clock && clock(device, 0, &v) == 0) s.gpu_clock = (Metric){ true, v };
+
+        SensorSnapshot sensors;
+        sensor_bridge_read(&sensors);
+        apply_sensor_snapshot(&s, &sensors);
 
         DWORD pid = 0;
         GetWindowThreadProcessId(GetForegroundWindow(), &pid);
@@ -110,17 +127,21 @@ static DWORD WINAPI poll(void *unused) {
     } while (WaitForSingleObject(stop_event, interval) == WAIT_TIMEOUT);
 
     fps_stop();
-    if (device && shutdown) shutdown();
-    if (nvml) FreeLibrary(nvml);
-    if (query) PdhCloseQuery(query);
+    sensor_bridge_stop();
     return 0;
 }
 
 bool metrics_start(int interval_ms) {
     interval = (DWORD)interval_ms;
     stop_event = CreateEventW(NULL, TRUE, FALSE, NULL);
-    if (stop_event) thread = CreateThread(NULL, 0, poll, NULL, 0, NULL);
-    return thread != NULL;
+    if (!stop_event) return false;
+    thread = CreateThread(NULL, 0, poll, NULL, 0, NULL);
+    if (!thread) {
+        CloseHandle(stop_event);
+        stop_event = NULL;
+        return false;
+    }
+    return true;
 }
 
 void metrics_stop(void) {
@@ -128,8 +149,12 @@ void metrics_stop(void) {
         SetEvent(stop_event);
         WaitForSingleObject(thread, INFINITE);
         CloseHandle(thread);
+        thread = NULL;
     }
-    if (stop_event) CloseHandle(stop_event);
+    if (stop_event) {
+        CloseHandle(stop_event);
+        stop_event = NULL;
+    }
 }
 
 void metrics_get(Snapshot *out) {
