@@ -34,7 +34,7 @@ Name: "{autodesktop}\MyFrame"; Filename: "{app}\MyFrame.exe"; Tasks: desktopicon
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "MyFrame"; Flags: deletevalue
 
 [UninstallRun]
-Filename: "{sys}\schtasks.exe"; Parameters: '/Delete /TN "MyFrame Startup" /F'; Flags: runhidden waituntilterminated ignoreerrors
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""MyFrame Startup"" /F"; RunOnceId: "RemoveMyFrameStartupTask"; Flags: runhidden waituntilterminated
 
 [Run]
 Filename: "{app}\MyFrame.exe"; Description: "Launch MyFrame"; Flags: postinstall nowait skipifsilent
