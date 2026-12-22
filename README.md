@@ -74,7 +74,7 @@ commands above in the UCRT64 terminal for MSYS2.
 ## Usage
 
 - `Alt + R` shows or hides the overlay, `Ctrl + Alt + Q` quits, drag to move.
-- The installer requests administrator approval, then registers MyFrame to start with highest privileges when you sign in. Disable the startup option during installation to opt out. Uninstalling MyFrame removes the scheduled task.
+- The installer requests administrator approval, then registers and launches MyFrame through a highest-privilege scheduled task. It runs with highest privileges again when you sign in. Disable the startup option during installation to opt out. Uninstalling MyFrame removes the scheduled task.
 - Settings are in `myframe.ini` next to the executable (written on exit; edit while closed): `x`, `y`, `opacity` (20-100), `click_through`, `show_fps`, `show_cpu`, `show_gpu`, `show_ram`, `interval_ms`.
 - The overlay shows CPU usage and temperature, followed by separate usage and temperature rows for detected integrated and discrete GPUs. Sensor availability depends on the device and driver; unavailable values display as `N/A`.
 - FPS needs administrator rights (ETW) and covers DXGI and D3D9 apps only, not Vulkan or OpenGL.

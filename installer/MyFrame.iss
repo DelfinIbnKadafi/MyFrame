@@ -40,7 +40,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""MyFrame Startup"" /F"; RunOnceId: "RemoveMyFrameStartupTask"; Flags: runhidden waituntilterminated
 
 [Run]
-Filename: "{app}\MyFrame.exe"; Description: "Launch MyFrame"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\MyFrame.exe"; Description: "Launch MyFrame"; Flags: postinstall nowait skipifsilent; Check: not IsTaskSelected('startup')
 
 [Code]
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -60,6 +60,15 @@ begin
           IntToStr(ResultCode) + ').');
       if ResultCode <> 0 then
         RaiseException('Unable to register MyFrame startup (schtasks.exe exit code ' +
+          IntToStr(ResultCode) + ').');
+
+      if not Exec(ExpandConstant('{sys}\schtasks.exe'),
+        '/Run /TN "MyFrame Startup"', '', SW_HIDE,
+        ewWaitUntilTerminated, ResultCode) then
+        RaiseException('Unable to start schtasks.exe to launch MyFrame startup (error ' +
+          IntToStr(ResultCode) + ').');
+      if ResultCode <> 0 then
+        RaiseException('Unable to launch MyFrame startup (schtasks.exe exit code ' +
           IntToStr(ResultCode) + ').');
     end
     else
