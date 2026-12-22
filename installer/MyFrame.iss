@@ -24,10 +24,14 @@ Source: "..\build\Release\MyFrame.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
+Name: "startup"; Description: "Start MyFrame when I sign in to Windows"; GroupDescription: "Startup:"
 
 [Icons]
 Name: "{group}\MyFrame"; Filename: "{app}\MyFrame.exe"
 Name: "{autodesktop}\MyFrame"; Filename: "{app}\MyFrame.exe"; Tasks: desktopicon
+
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "MyFrame"; ValueData: """{app}\MyFrame.exe"""; Flags: uninsdeletevalue; Tasks: startup
 
 [Run]
 Filename: "{app}\MyFrame.exe"; Description: "Launch MyFrame"; Flags: postinstall nowait skipifsilent

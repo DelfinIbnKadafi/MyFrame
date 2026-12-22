@@ -33,3 +33,6 @@
 .DS_Store
 Thumbs.db
 *.swp
+
+# temporary build
+build-msys2/
