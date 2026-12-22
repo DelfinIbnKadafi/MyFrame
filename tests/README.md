@@ -11,4 +11,4 @@ Planned coverage:
 - Metrics snapshot synchronization
 - Overlay layout calculations
 
-Manual hardware checks should cover an Intel iGPU, an NVIDIA GTX 850M, and AMD/Intel/NVIDIA adapters where available. Confirm that hybrid systems show both GPU classes, temperatures are nonzero and responsive under load when supported, and unavailable sensors show `N/A` rather than a fabricated zero.
+Manual hardware checks should cover an Intel iGPU, an NVIDIA GTX 850M, and AMD/Intel/NVIDIA adapters where available. Confirm that the helper emits snapshots while its input pipe remains open, hybrid systems show both GPU classes, temperatures respond under load when supported, and unavailable sensors show `N/A` rather than a fabricated zero.

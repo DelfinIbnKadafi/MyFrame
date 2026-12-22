@@ -18,7 +18,7 @@ internal static class Program
         computer.Open();
         try
         {
-            Task<string?> stopRequest = Console.In.ReadLineAsync();
+            Task<string?> stopRequest = Task.Run(() => Console.In.ReadLine());
             while (true)
             {
                 foreach (IHardware hardware in computer.Hardware)
