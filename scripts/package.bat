@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-if not exist "build\Release\MyFrame.exe" (
+if not exist "build\MyFrame.exe" (
     echo MyFrame.exe not found. Run scripts\build.bat first.
     exit /b 1
 )

@@ -20,7 +20,7 @@ UninstallDisplayIcon={app}\MyFrame.exe
 WizardStyle=modern
 
 [Files]
-Source: "..\build\Release\MyFrame.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build\MyFrame.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"

@@ -16,6 +16,14 @@ endif()
 
 add_executable(MyFrame WIN32 src/main.c src/metrics.c src/fps.c src/render.cpp)
 
+set_target_properties(MyFrame PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${PROJECT_BINARY_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${PROJECT_BINARY_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${PROJECT_BINARY_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${PROJECT_BINARY_DIR}"
+)
+
 target_include_directories(MyFrame PRIVATE "${PROJECT_SOURCE_DIR}/include")
 
 target_compile_definitions(MyFrame PRIVATE
